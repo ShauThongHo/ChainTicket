@@ -18,6 +18,9 @@ const ADMIN_NAV_ITEMS = [
   { key: "setup", to: "/admin/config", label: "Setup" },
 ] as const;
 
+const EXACT_ACTIVE_OPTIONS = { exact: true, includeSearch: false } as const;
+const NO_ACTIVE_PROPS = {} as const;
+
 export function AdminDarkShell({ children }: { children: ReactNode }) {
   const { me, config, disconnect, requestConnect } = useSession();
   const navigate = useNavigate();
@@ -59,6 +62,21 @@ export function AdminDarkShell({ children }: { children: ReactNode }) {
     }
   }
 
+  function renderNavLinks() {
+    return ADMIN_NAV_ITEMS.map((item) => (
+      <Link
+        key={item.key}
+        to={item.to}
+        activeOptions={EXACT_ACTIVE_OPTIONS}
+        activeProps={NO_ACTIVE_PROPS}
+        className={isNavActive(item.key) ? "active" : undefined}
+        onClick={() => handleNavClick(item.key)}
+      >
+        {item.label}
+      </Link>
+    ));
+  }
+
   return (
     <div className="ct-dark-theme ct-admin-theme">
       <div className="bg-stage" />
@@ -72,16 +90,7 @@ export function AdminDarkShell({ children }: { children: ReactNode }) {
             ChainTicket
           </Link>
           <nav className="nav-pills" aria-label="Admin">
-            {ADMIN_NAV_ITEMS.map((item) => (
-              <Link
-                key={item.key}
-                to={item.to}
-                className={isNavActive(item.key) ? "active" : undefined}
-                onClick={() => handleNavClick(item.key)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {renderNavLinks()}
           </nav>
         </div>
 
@@ -132,16 +141,7 @@ export function AdminDarkShell({ children }: { children: ReactNode }) {
 
       {mobileOpen ? (
         <div className="mobile-nav-drawer md:hidden">
-          {ADMIN_NAV_ITEMS.map((item) => (
-            <Link
-              key={item.key}
-              to={item.to}
-              className={isNavActive(item.key) ? "active" : undefined}
-              onClick={() => handleNavClick(item.key)}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {renderNavLinks()}
           {me ? (
             <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-3 font-mono text-xs text-white/75">
               <span>

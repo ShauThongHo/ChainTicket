@@ -18,11 +18,16 @@
 | Admin Dashboard | `admin_dashboard.html` / `css` / `js` | `src/routes/admin.tsx` |
 | Admin Directory（KYC & Verified Organizers） | `admin_list.html` / `css` / `js` | `src/components/admin-list-directory.tsx`, `src/routes/admin.kyc.tsx`, `src/routes/admin.organizers.tsx` |
 | Admin System Setup | `admin_setup.html` / `css` / `js` | `src/routes/admin.config.tsx` |
+| Organizer 深色殼層與樣式表 | `organizer_shows.*`、`organizer_gate.*`、`organizer_new_show.*`、`organizer_shows_detail.*` | `src/components/organizer-dark-shell.tsx`, `src/styles/organizer-dark.css` |
+| Organizer Shows 列表與治理操作 | `organizer_shows.html` / `css` / `js` | `src/routes/organizer.tsx` |
+| Organizer Gate Scanner | `organizer_gate.html` / `css` / `js` | `src/routes/organizer.scan.tsx` |
+| Organizer Create an Event | `organizer_new_show.html` / `css` / `js` | `src/routes/organizer.mint.tsx` |
+| Organizer Show Analytics & Vault | `organizer_shows_detail.html` / `css` / `js` | `src/routes/organizer.shows.$eventId.tsx`, `fetchOrganizerEventDetail` |
 
 ### 不可違反的邊界條件
-1. **作用域嚴格隔離**：公開頁深色樣式包裹在 `.ct-dark-theme`（與 `.ct-dark-theme.ct-home-viewport`），Admin 深色樣式額外限定於 `.ct-dark-theme.ct-admin-theme`（`src/styles/admin-dark.css`），不可更動 Organizer、KYC 與 `/events/$eventId` 的原本淺色頁面（`src/styles.css`）。
-2. **禁止臆造多餘元件與假資料**：不新增設計檔沒有的功能區塊或寫死假資料，資料一律來自真實 API 與會話狀態（`fetchHomeOverview`、`fetchEvents`、`fetchEvent`、`useSession`、`prepareBuyer`、`quoteBuy`、`buyNow` 及 Admin 的 `fetchInfra`、`fetchAdminEvents`、`fetchWithdrawals`、`fetchSignerOps`、`fetchPendingIndex`、`fetchKycQueue`、`fetchKycDetail`、`fetchKycPhoto`、`fetchOrganizers`）。
-3. **不重複全域樣式污染**：公開頁專屬覆寫留在 `src/styles/public-dark.css`，Admin 專屬覆寫留在 `src/styles/admin-dark.css`，保留 `src/styles.css` 給全站淺色介面。
+1. **作用域嚴格隔離**：公開頁深色樣式包裹在 `.ct-dark-theme`（與 `.ct-dark-theme.ct-home-viewport`），Admin 深色樣式額外限定於 `.ct-dark-theme.ct-admin-theme`（`src/styles/admin-dark.css`），Organizer 深色樣式限定於 `.ct-dark-theme.ct-organizer-theme`（`src/styles/organizer-dark.css`），不可更動 KYC 與 `/events/$eventId` 的原本淺色頁面（`src/styles.css`）。
+2. **禁止臆造多餘元件與假資料**：不新增設計檔沒有的功能區塊或寫死假資料，資料一律來自真實 API 與會話狀態（`fetchHomeOverview`、`fetchEvents`、`fetchEvent`、`useSession`、`prepareBuyer`、`quoteBuy`、`buyNow`；Organizer 的 `fetchOrganizer`、`fetchOrganizerEventDetail`、`fetchOrganizerEventLedger`、`refundEvent`、`withdrawEvent`、`executePayout`、`escalatePayout`、`uploadPoster`、`scanCheckIn`、`createEvent`、`fetchLatestMintJob`、`fetchMintProgress`；以及 Admin 的 `fetchInfra`、`fetchAdminEvents`、`fetchWithdrawals`、`fetchSignerOps`、`fetchPendingIndex`、`fetchKycQueue`、`fetchKycDetail`、`fetchKycPhoto`、`fetchOrganizers`）。
+3. **不重複全域樣式污染**：公開頁專屬覆寫留在 `src/styles/public-dark.css`，Admin 專屬覆寫留在 `src/styles/admin-dark.css`，Organizer 專屬覆寫留在 `src/styles/organizer-dark.css`，保留 `src/styles.css` 給全站淺色介面。
 
 ---
 

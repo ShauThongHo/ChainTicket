@@ -21,6 +21,7 @@ import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as OrganizerMintRouteImport } from './routes/organizer.mint'
 import { Route as OrganizerScanRouteImport } from './routes/organizer.scan'
+import { Route as OrganizerShowsEventIdRouteImport } from './routes/organizer.shows.$eventId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +83,11 @@ const OrganizerScanRoute = OrganizerScanRouteImport.update({
   path: '/scan',
   getParentRoute: () => OrganizerRoute,
 } as any)
+const OrganizerShowsEventIdRoute = OrganizerShowsEventIdRouteImport.update({
+  id: '/shows/$eventId',
+  path: '/shows/$eventId',
+  getParentRoute: () => OrganizerRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/events/$eventId': typeof EventsEventIdRoute
   '/organizer/mint': typeof OrganizerMintRoute
   '/organizer/scan': typeof OrganizerScanRoute
+  '/organizer/shows/$eventId': typeof OrganizerShowsEventIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/events/$eventId': typeof EventsEventIdRoute
   '/organizer/mint': typeof OrganizerMintRoute
   '/organizer/scan': typeof OrganizerScanRoute
+  '/organizer/shows/$eventId': typeof OrganizerShowsEventIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/events/$eventId': typeof EventsEventIdRoute
   '/organizer/mint': typeof OrganizerMintRoute
   '/organizer/scan': typeof OrganizerScanRoute
+  '/organizer/shows/$eventId': typeof OrganizerShowsEventIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/organizer/mint'
     | '/organizer/scan'
+    | '/organizer/shows/$eventId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/organizer/mint'
     | '/organizer/scan'
+    | '/organizer/shows/$eventId'
   id:
     | '__root__'
     | '/'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/organizer/mint'
     | '/organizer/scan'
+    | '/organizer/shows/$eventId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -267,6 +279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerScanRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/organizer/shows/$eventId': {
+      id: '/organizer/shows/$eventId'
+      path: '/shows/$eventId'
+      fullPath: '/organizer/shows/$eventId'
+      preLoaderRoute: typeof OrganizerShowsEventIdRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
   }
 }
 
@@ -287,11 +306,13 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface OrganizerRouteChildren {
   OrganizerMintRoute: typeof OrganizerMintRoute
   OrganizerScanRoute: typeof OrganizerScanRoute
+  OrganizerShowsEventIdRoute: typeof OrganizerShowsEventIdRoute
 }
 
 const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerMintRoute: OrganizerMintRoute,
   OrganizerScanRoute: OrganizerScanRoute,
+  OrganizerShowsEventIdRoute: OrganizerShowsEventIdRoute,
 }
 
 const OrganizerRouteWithChildren = OrganizerRoute._addFileChildren(

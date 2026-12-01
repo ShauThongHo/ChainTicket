@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainTicket — Gate Turnstile Scanner</title>
+<link rel="stylesheet" href="css/organizer_gate.css">
+</head>
+<body>
+
+<div class="bg-stage"></div>
+<div class="grid-overlay"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- 顶部导航栏：Shows, Gate, New Show -->
+<header class="navbar">
+  <div class="nav-left">
+    <a href="homepage.html" class="brand">
+      <div class="brand-logo">CT</div>
+      ChainTicket
+    </a>
+    <nav class="nav-pills">
+      <a href="organizer_shows.html">Shows</a>
+      <a href="organizer_gate.html" class="active">Gate</a>
+      <a href="organizer_new_show.html">New Show</a>
+    </nav>
+  </div>
+
+  <div class="nav-right">
+    <div class="network-chip">
+      <span class="status-dot"></span>
+      Mainnet Live
+    </div>
+
+    <div class="organizer-wallet-pill">
+      <div class="wallet-balance-grp">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+        </svg>
+        <span>0.00 DxDAI</span>
+      </div>
+      <span class="pill-divider"></span>
+      <span class="wallet-addr">0xb937...d78e</span>
+      <span class="role-badge-org">ORGANIZER</span>
+      <button class="btn-sign-out" id="signOutBtn" type="button">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="gate-shell">
+  <!-- 顶部标题与描述 -->
+  <section class="gate-hero-header">
+    <h1>Gate Turnstile Scanner</h1>
+    <p>Camera auto-decodes rotating HMAC-SHA256 entry barcodes and verifies on-chain ownership in real-time.</p>
+  </section>
+
+  <!-- 双栏工作区 -->
+  <section class="gate-workspace-grid">
+    <!-- 左侧：摄像头扫描取景框 -->
+    <div class="scanner-viewport-card">
+      <video class="scanner-video-feed" id="cameraVideo" autoplay playsinline muted></video>
+
+      <div class="reticle-frame">
+        <div class="reticle-inner-box"></div>
+        <span class="reticle-corner tl"></span>
+        <span class="reticle-corner tr"></span>
+        <span class="reticle-corner bl"></span>
+        <span class="reticle-corner br"></span>
+        <div class="laser-scan-beam"></div>
+      </div>
+
+      <div class="scanner-hud-bottom">
+        <span class="cam-status-tag" id="camStatusTag">● OPTICAL SENSOR READY</span>
+        <button class="btn-toggle-cam" id="toggleCamBtn" type="button">Enable Camera</button>
+      </div>
+    </div>
+
+    <!-- 右侧：VERIFICATION VERDICT + Manual Payload Fallback -->
+    <div class="gate-right-col">
+      <!-- 上方 VERIFICATION VERDICT -->
+      <div class="verdict-card" id="verdictCard">
+        <div class="verdict-kicker">VERIFICATION VERDICT</div>
+
+        <div class="verdict-body-row">
+          <div class="verdict-icon-box" id="verdictIconBox">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+          </div>
+
+          <div>
+            <div class="verdict-headline" id="verdictHeadline">SCANNER STANDBY</div>
+            <div class="verdict-subtext" id="verdictSubtext">Awaiting visitor gate pass QR...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方 Manual Payload Fallback -->
+      <div class="manual-fallback-card">
+        <div class="manual-header-row">
+          <div class="manual-title-grp">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="5" height="5" x="3" y="3" rx="1"/>
+              <rect width="5" height="5" x="16" y="3" rx="1"/>
+              <rect width="5" height="5" x="3" y="16" rx="1"/>
+              <path d="M21 16h-3a2 2 0 0 0-2 2v3"/>
+              <path d="M21 21v.01"/>
+              <path d="M12 7v3a2 2 0 0 1-2 2H7"/>
+              <path d="M3 12h.01"/>
+              <path d="M12 3h.01"/>
+              <path d="M12 16v.01"/>
+              <path d="M16 12h1"/>
+              <path d="M21 12v.01"/>
+              <path d="M12 21v-1"/>
+            </svg>
+            <span>Manual Payload Fallback</span>
+          </div>
+
+          <button class="btn-fill-sample" id="fillSampleBtn" type="button" title="Insert test gate payload">
+            Sample
+          </button>
+        </div>
+
+        <p class="manual-desc-text">
+          If camera access is blocked in this browser, manually paste the visitor's dynamic payload below:
+        </p>
+
+        <input class="payload-input" id="payloadInput" type="text"
+          placeholder="CT1.ticketId.bucket.hmacSignature"
+          autocomplete="off" spellcheck="false">
+
+        <button class="btn-checkin-pass" id="checkInPassBtn" type="button" disabled>
+          Check In Pass
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 图1同款：两步链上交易进度确认弹窗（点击 Check In Pass 触发） -->
+<div class="tx-modal-backdrop" id="txProgressModal">
+  <div class="tx-modal-card" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <h3 class="tx-modal-title" id="txModalTitle">Check in visitor pass</h3>
+
+    <div class="tx-steps-list">
+      <div class="tx-step-row">
+        <div class="tx-step-left">
+          <div class="step-indicator" id="step1Icon">
+            <span class="step-spinner"></span>
+          </div>
+          <span class="tx-step-text" id="step1Text">Confirm check-in in your wallet</span>
+        </div>
+        <span class="tx-step-status active" id="step1Status">In progress</span>
+      </div>
+
+      <div class="tx-step-row">
+        <div class="tx-step-left">
+          <div class="step-indicator" id="step2Icon">
+            <span class="step-pending-dot"></span>
+          </div>
+          <span class="tx-step-text muted" id="step2Text">Record gate entry on-chain</span>
+        </div>
+        <span class="tx-step-status" id="step2Status">Pending</span>
+      </div>
+    </div>
+
+    <button class="btn-tx-action" id="txModalActionBtn" type="button" disabled>Please wait</button>
+  </div>
+</div>
+
+<script src="js/organizer_gate.js"></script>
+</body>
+</html>

@@ -162,6 +162,23 @@ export type OrganizerEvent = {
   materialsUri: string | null;
 };
 
+export type OrganizerTierRevenue = {
+  id: number;
+  name: string;
+  faceCents: number;
+  supply: number;
+  sold: number;
+  realizedCents: number;
+  capCents: number;
+};
+
+export type OrganizerShowDetail = {
+  event: OrganizerEvent;
+  category: string;
+  tiers: OrganizerTierRevenue[];
+  ledger: LedgerRow[];
+};
+
 export type LedgerRow = {
   id: number;
   eventId?: number | null;

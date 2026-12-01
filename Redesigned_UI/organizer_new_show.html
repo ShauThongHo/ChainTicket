@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainTicket — Create an Event</title>
+<link rel="stylesheet" href="css/organizer_new_show.css">
+</head>
+<body>
+
+<div class="bg-stage"></div>
+<div class="grid-overlay"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- 顶部导航栏：Shows, Gate, New Show -->
+<header class="navbar">
+  <div class="nav-left">
+    <a href="homepage.html" class="brand">
+      <div class="brand-logo">CT</div>
+      ChainTicket
+    </a>
+    <nav class="nav-pills">
+      <a href="organizer_shows.html">Shows</a>
+      <a href="organizer_gate.html">Gate</a>
+      <a href="organizer_new_show.html" class="active">New Show</a>
+    </nav>
+  </div>
+
+  <div class="nav-right">
+    <div class="network-chip">
+      <span class="status-dot"></span>
+      Mainnet Live
+    </div>
+
+    <div class="organizer-wallet-pill">
+      <div class="wallet-balance-grp">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+        </svg>
+        <span>0.00 DxDAI</span>
+      </div>
+      <span class="pill-divider"></span>
+      <span class="wallet-addr">0xb937...d78e</span>
+      <span class="role-badge-org">ORGANIZER</span>
+      <button class="btn-sign-out" id="signOutBtn" type="button">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="create-event-shell">
+  <section class="create-hero-header">
+    <h1>Create an event</h1>
+    <p>Add the show and the tickets you want to sell.</p>
+  </section>
+
+  <form class="create-form-card" id="createEventForm" novalidate>
+    <div class="f-group">
+      <label class="f-label" for="showNameInput">Show name</label>
+      <input class="f-input" id="showNameInput" type="text" placeholder="e.g. Nebula Synth Live" required>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="f-group">
+        <label class="f-label" for="venueInput">Venue</label>
+        <input class="f-input" id="venueInput" type="text" placeholder="e.g. Arena 04 · Tokyo" required>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label" for="categorySelect">Category</label>
+        <select class="f-select" id="categorySelect">
+          <option value="Concert" selected>Concert</option>
+          <option value="Festival">Festival</option>
+          <option value="Club">Club</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="f-group">
+      <div class="f-label-row">
+        <label class="f-label">Poster</label>
+        <span class="help-tip-icon" title="Recommended 16:9 or 4:3 cover image. Uploaded files are pinned to IPFS automatically.">?</span>
+      </div>
+
+      <label class="poster-file-box">
+        <input type="file" id="posterFileInput" accept="image/*">
+        <span class="btn-choose-file">Choose File</span>
+        <span class="poster-file-status" id="posterFileStatus">No file chosen</span>
+      </label>
+
+      <span class="f-sub-hint">Choose an image or paste a poster link.</span>
+
+      <input class="f-input" id="posterUrlInput" type="url" placeholder="https://... (optional if you already uploaded)">
+
+      <div class="poster-preview-strip" id="posterPreviewStrip">
+        <img id="posterPreviewImg" src="" alt="Poster Preview">
+        <span class="poster-preview-meta" id="posterPreviewMeta">Poster asset attached</span>
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="f-group">
+        <label class="f-label" for="startsAtInput">Starts</label>
+        <input class="f-input" id="startsAtInput" type="datetime-local" value="2026-11-27T19:46" required>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label" for="endsAtInput">Ends</label>
+        <input class="f-input" id="endsAtInput" type="datetime-local" value="2026-11-28T00:16" required>
+      </div>
+    </div>
+
+    <div class="f-group">
+      <label class="f-label" for="descriptionInput">Description</label>
+      <textarea class="f-textarea" id="descriptionInput" placeholder="Describe your show, doors open schedule, and admission notes..."></textarea>
+    </div>
+
+    <div class="ticket-types-section">
+      <div class="ticket-types-header">
+        <label class="f-label">Ticket types</label>
+        <button class="btn-add-tier" id="addTierBtn" type="button">Add tier</button>
+      </div>
+
+      <div class="tiers-container" id="tiersContainer"></div>
+    </div>
+
+    <button class="btn-create-event" id="createEventSubmitBtn" type="submit">
+      Create event
+    </button>
+  </form>
+</main>
+
+<!-- 两步链上部署交易进度弹窗 -->
+<div class="tx-modal-backdrop" id="txProgressModal">
+  <div class="tx-modal-card" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <h3 class="tx-modal-title" id="txModalTitle">Deploy show contract</h3>
+
+    <div class="tx-steps-list">
+      <div class="tx-step-row">
+        <div class="tx-step-left">
+          <div class="step-indicator" id="step1Icon">
+            <span class="step-spinner"></span>
+          </div>
+          <span class="tx-step-text" id="step1Text">Confirm deployment in your wallet</span>
+        </div>
+        <span class="tx-step-status active" id="step1Status">In progress</span>
+      </div>
+
+      <div class="tx-step-row">
+        <div class="tx-step-left">
+          <div class="step-indicator" id="step2Icon">
+            <span class="step-pending-dot"></span>
+          </div>
+          <span class="tx-step-text muted" id="step2Text">Initialize Vault &amp; Market on-chain</span>
+        </div>
+        <span class="tx-step-status" id="step2Status">Pending</span>
+      </div>
+    </div>
+
+    <button class="btn-tx-action" id="txModalActionBtn" type="button" disabled>Please wait</button>
+  </div>
+</div>
+
+<script src="js/organizer_new_show.js"></script>
+</body>
+</html>

@@ -17,6 +17,8 @@ import type {
   MyTicket,
   OrganizerEvent,
   OrganizerRow,
+  OrganizerShowDetail,
+  OrganizerTierRevenue,
   PendingIndexRow,
   QrPayload,
   SessionMe,
@@ -2155,6 +2157,62 @@ export async function organizerEventLedger(sql: Sql, wallet: string, eventId: nu
     id: r.id, eventId: r.event_id, kind: r.kind, amountCents: r.amount_cents, ref: r.ref,
     createdAt: r.created_at, eventName: null, onChain: /^0x[0-9a-fA-F]{64}$/.test(r.ref),
   }));
+}
+
+export async function organizerShowDetail(
+  sql: Sql,
+  wallet: string,
+  eventId: number,
+): Promise<OrganizerShowDetail> {
+  await boot(sql);
+  const rows = await sql.query<EventCardRow>(`${EVENT_CARDS} where e.id = $1`, [eventId]);
+  const row = rows[0];
+  if (!row) throw new Error("Event not found.");
+  if (row.organizer_wallet.toLowerCase() !== wallet.toLowerCase()) {
+    throw new Error("Not your event.");
+  }
+
+  const tierRows = await sql<{
+    id: number;
+    name: string;
+    face_cents: number;
+    supply: number;
+    sold: number;
+  }>`
+    select
+      tt.id,
+      tt.name,
+      tt.face_cents,
+      tt.supply,
+      count(tk.id) filter (where tk.status in ('owned', 'listed', 'used'))::int as sold
+    from ticket_tiers tt
+    left join tickets tk on tk.tier_id = tt.id
+    where tt.event_id = ${eventId}
+    group by tt.id
+    order by tt.face_cents desc, tt.id asc
+  `;
+
+  const tiers: OrganizerTierRevenue[] = tierRows.map((t) => {
+    const sold = Number(t.sold ?? 0);
+    return {
+      id: t.id,
+      name: t.name,
+      faceCents: t.face_cents,
+      supply: t.supply,
+      sold,
+      realizedCents: sold * t.face_cents,
+      capCents: t.supply * t.face_cents,
+    };
+  });
+
+  const ledger = await organizerEventLedger(sql, wallet, eventId);
+
+  return {
+    event: toOrganizer(row),
+    category: row.category || "Concert",
+    tiers,
+    ledger,
+  };
 }
 
 export async function royaltyBps(sql: Sql) {

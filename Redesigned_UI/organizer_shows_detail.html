@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainTicket — Show Analytics & Vault</title>
+<link rel="stylesheet" href="css/organizer_shows_detail.css">
+</head>
+<body>
+
+<div class="bg-stage"></div>
+<div class="grid-overlay"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- 顶部导航栏 -->
+<header class="navbar">
+  <div class="nav-left">
+    <a href="homepage.html" class="brand">
+      <div class="brand-logo">CT</div>
+      ChainTicket
+    </a>
+    <nav class="nav-pills">
+      <a href="organizer_shows.html" class="active">Shows</a>
+      <a href="organizer_gate.html">Gate</a>
+      <a href="organizer_new_show.html">New Show</a>
+    </nav>
+  </div>
+
+  <div class="nav-right">
+    <div class="network-chip">
+      <span class="status-dot"></span>
+      Mainnet Live
+    </div>
+
+    <div class="organizer-wallet-pill">
+      <div class="wallet-balance-grp">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+        </svg>
+        <span>0.00 DxDAI</span>
+      </div>
+      <span class="pill-divider"></span>
+      <span class="wallet-addr">0xb937...d78e</span>
+      <span class="role-badge-org">ORGANIZER</span>
+      <button class="btn-sign-out" id="signOutBtn" type="button">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="detail-dashboard-shell">
+  <!-- 返回 Shows 列表按钮 -->
+  <div class="breadcrumb-bar">
+    <a href="organizer_shows.html" class="btn-back-shows">← Back to Shows</a>
+  </div>
+
+  <div class="dashboard-main-grid">
+    <!-- ================= 左侧主数据区 ================= -->
+    <div class="left-analytics-col">
+      <!-- 顶部 4 格结构：前 3 格合并为活动信息卡 + 第 4 格 Vault Balance -->
+      <section class="top-four-slots-grid">
+        <div class="merged-show-hero-card">
+          <div class="hero-card-top-meta">
+            <div class="status-badges-wrap" id="heroBadgesWrap">
+              <span class="status-pill active">Active</span>
+            </div>
+            <span class="venue-pill-text" id="heroVenueText">📍 WAN XIANG TING</span>
+          </div>
+
+          <h1 class="merged-show-title" id="heroShowTitle">kuanghuanjie</h1>
+
+          <div class="contracts-horizontal-row" id="contractsHorizontalRow"></div>
+        </div>
+
+        <div class="vault-balance-slot-card">
+          <div class="vault-slot-top">
+            <span class="vault-slot-label">Vault Balance</span>
+            <div class="vault-icon-circle">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="vault-slot-value" id="heroVaultBalance">40.00 DxDAI</div>
+          <div class="vault-slot-sub" id="heroVaultUnlockSub">Withdrawals unlock upon event conclusion: 11/29/2026, 3:26:00 PM.</div>
+        </div>
+      </section>
+
+      <!-- 中间部分：卖出价格统计柱状图 -->
+      <section class="revenue-chart-card">
+        <div class="revenue-chart-header">
+          <h2>Ticket Sales Revenue</h2>
+          <div class="revenue-legend-row">
+            <span class="legend-dot-item"><i style="background:#6ee7b7;"></i>Realized Sales (DxDAI)</span>
+            <span class="legend-dot-item"><i style="background:rgba(255,255,255,0.18);"></i>Tier Cap</span>
+          </div>
+        </div>
+
+        <div class="bar-chart-area">
+          <div class="y-axis-labels" id="yAxisLabels">
+            <span>100 DxDAI</span>
+            <span>80 DxDAI</span>
+            <span>60 DxDAI</span>
+            <span>40 DxDAI</span>
+            <span>20 DxDAI</span>
+          </div>
+
+          <div class="bars-plot-wrap">
+            <div class="horizontal-grid-lines">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="bars-columns-row" id="barsColumnsRow"></div>
+            <div class="x-axis-labels" id="xAxisLabels"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 下方 Transaction 部分：Financial Activity Ledger -->
+      <section class="ledger-panel-card">
+        <div class="ledger-header-row">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M12 7v5l4 2"/>
+          </svg>
+          <span id="ledgerHeadingText">Financial Activity Ledger (0)</span>
+        </div>
+
+        <div class="ledger-rows-list" id="ledgerRowsList"></div>
+      </section>
+    </div>
+
+    <!-- ================= 右侧视觉栏：固定在右侧，左侧滑动时右边不滑动 ================= -->
+    <aside class="right-visual-col">
+      <div class="show-poster-card" id="showPosterCard" data-theme="emerald">
+        <div class="poster-halftone"></div>
+        <div class="poster-top-bar">
+          <span class="poster-brand-tag" id="posterPassBadge">CT · EVENT #02</span>
+          <span class="poster-cat-tag" id="posterCatBadge">Festival</span>
+        </div>
+        <div class="poster-bottom-info">
+          <div class="poster-event-name" id="posterEventName">kuanghuanjie</div>
+          <div class="poster-event-sub" id="posterEventSub">📍 WAN XIANG TING · 40.00 DxDAI / Pass</div>
+        </div>
+      </div>
+
+      <div class="rings-progress-card">
+        <div class="rings-card-header">
+          <h3>Pass &amp; Gate Progress</h3>
+          <span id="ringsTotalPasses">Total passes 12</span>
+        </div>
+
+        <div class="concentric-ring-stage">
+          <svg class="concentric-svg" viewBox="0 0 200 200">
+            <!-- 外圈轨道与进度：Gate Check-in -->
+            <circle class="ring-track" cx="100" cy="100" r="80" stroke-width="14"></circle>
+            <circle class="ring-progress-outer" id="outerCheckinRing" cx="100" cy="100" r="80" stroke-width="14"
+              stroke-dasharray="502.65" stroke-dashoffset="502.65"></circle>
+
+            <!-- 内圈轨道与进度：Passes Sold -->
+            <circle class="ring-track" cx="100" cy="100" r="54" stroke-width="14"></circle>
+            <circle class="ring-progress-inner" id="innerSoldRing" cx="100" cy="100" r="54" stroke-width="14"
+              stroke-dasharray="339.29" stroke-dashoffset="339.29"></circle>
+          </svg>
+        </div>
+
+        <div class="ring-stats-below">
+          <div class="ring-legend-grid">
+            <div class="ring-legend-box">
+              <div class="ring-legend-title">
+                <i style="background:#a78bfa;"></i>
+                <span>Gate Check-in</span>
+              </div>
+              <div class="ring-legend-pct" id="outerCheckinPctText">100%</div>
+            </div>
+
+            <div class="ring-legend-box">
+              <div class="ring-legend-title">
+                <i style="background:#6ee7b7;"></i>
+                <span>Passes Sold</span>
+              </div>
+              <div class="ring-legend-pct" id="innerSoldPctText">8%</div>
+            </div>
+          </div>
+
+          <div class="passes-checkin-line" id="passesCheckinSummary">
+            <span>Passes: <strong>1 / 12</strong> sold</span>
+            <span class="passes-checkin-sep">·</span>
+            <span>Gate Checked In: <strong>1 / 1</strong></span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="js/organizer_shows_detail.js"></script>
+</body>
+</html>

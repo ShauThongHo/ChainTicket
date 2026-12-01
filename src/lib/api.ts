@@ -288,6 +288,16 @@ export const fetchOrganizerEventLedger = createServerFn({ method: "GET" })
     return organizerEventLedger(await getSql(), wallet, data.eventId);
   });
 
+export const fetchOrganizerEventDetail = createServerFn({ method: "GET" })
+  .middleware([walletMiddleware])
+  .validator(z.object({ eventId: z.coerce.number() }))
+  .handler(async ({ context, data }) => {
+    const wallet = needWallet(context.wallet);
+    const { getSql } = await import("@/lib/db");
+    const { organizerShowDetail } = await import("@/lib/engine.server");
+    return organizerShowDetail(await getSql(), wallet, data.eventId);
+  });
+
 export const refundEvent = createServerFn({ method: "POST" })
   .middleware([walletMiddleware])
   .validator(z.object({ eventId: z.coerce.number() }))
